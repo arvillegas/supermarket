@@ -606,8 +606,8 @@ export function DemoHub() {
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                   {t(
-                    'Regístrate en segundos con tu cuenta de Google, Apple o correo electrónico. Recibe $1.00 de bienvenida, cupones digitales, "Compra de Nuevo" y tus tickets por email.',
-                    'Sign up in seconds with Google, Apple, or email. Claim $1.00 welcome bonus, digital coupons, Buy It Again & instant email receipts.',
+                    'Regístrate en segundos con tu cuenta de Google o correo electrónico. Recibe $1.00 de bienvenida, cupones digitales, "Compra de Nuevo" y tus tickets por email.',
+                    'Sign up in seconds with your Google Account or email. Claim $1.00 welcome bonus, digital coupons, Buy It Again & instant email receipts.',
                   )}
                 </p>
               </div>

@@ -103,10 +103,13 @@ export function RegisterPage() {
           </span>
         </div>
 
-        {/* Option 1 & 2: Instant Registration with Google or Apple */}
+        {/* Instant Registration with Google (Apple auto-enables if Services ID is configured) */}
         <div className="space-y-2.5">
           <div className="text-xs font-extrabold text-slate-300">
-            {t('Registro rápido en 1 clic:', 'Fast 1-click sign-up:')}
+            {t(
+              'Registro rápido con cuenta de Google (en esta demo solo está activo registro con Email o Google):',
+              'Fast sign-up with Google Account (this demo supports Email or Google Account registration):',
+            )}
           </div>
           <SocialCustomerAuth
             onSuccess={() => {

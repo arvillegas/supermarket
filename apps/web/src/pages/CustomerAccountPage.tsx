@@ -26,6 +26,7 @@ export function CustomerAccountPage() {
   const [spot, setSpot] = useState('Spot #3');
   const [msg, setMsg] = useState<string | null>(null);
   const [viewingEmail, setViewingEmail] = useState<any>(null);
+  const [appleConfigured, setAppleConfigured] = useState(false);
 
   const load = () => {
     apiGet('/customer/me').then(setData).catch(console.error);
@@ -34,6 +35,9 @@ export function CustomerAccountPage() {
 
   useEffect(() => {
     load();
+    apiGet('/auth/oauth/config')
+      .then((cfg) => setAppleConfigured(Boolean(cfg?.appleConfigured)))
+      .catch(() => {});
   }, []);
 
   const handleClipCoupon = async (couponId: string, code: string) => {
@@ -120,18 +124,25 @@ export function CustomerAccountPage() {
           <div>
             <h2 className="font-black text-white text-sm flex items-center gap-2">
               <Link2 className="w-4 h-4 text-emerald-400" />
-              {t('Cuentas Vinculadas (Google y Apple)', 'Linked Accounts (Google & Apple)')}
+              {appleConfigured
+                ? t('Cuentas Vinculadas (Google y Apple)', 'Linked Accounts (Google & Apple)')
+                : t('Cuenta Vinculada (Google Account)', 'Linked Account (Google Account)')}
             </h2>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              {t(
-                'Liga tu cuenta de Google o Apple directamente a tu perfil para iniciar sesión en 1 clic.',
-                'Link your Google or Apple account directly to your FreshMarket profile for 1-click sign-in.',
-              )}
+              {appleConfigured
+                ? t(
+                    'Liga tu cuenta de Google o Apple directamente a tu perfil para iniciar sesión en 1 clic.',
+                    'Link your Google or Apple account directly to your FreshMarket profile for 1-click sign-in.',
+                  )
+                : t(
+                    'Liga tu cuenta de Google directamente a tu perfil para iniciar sesión en 1 clic.',
+                    'Link your Google account directly to your FreshMarket profile for 1-click sign-in.',
+                  )}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div className={`grid grid-cols-1 ${appleConfigured || user.appleId ? 'md:grid-cols-2' : ''} gap-3 text-xs`}>
           {/* Google Link Card */}
           <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -174,44 +185,46 @@ export function CustomerAccountPage() {
             )}
           </div>
 
-          {/* Apple Link Card */}
-          <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="fm-solid-brand w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center shrink-0">
-                <AppleLogo className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="font-black text-white flex items-center gap-1.5">
-                  Apple Account
-                  {user.appleId && (
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-black">
-                      ✓ {t('Vinculada', 'Linked')}
-                    </span>
-                  )}
+          {/* Apple Link Card (hidden until Apple Services ID is configured) */}
+          {(appleConfigured || user.appleId) && (
+            <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="fm-solid-brand w-9 h-9 rounded-xl bg-neutral-900 text-white flex items-center justify-center shrink-0">
+                  <AppleLogo className="w-5 h-5" />
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
-                  {user.appleEmail || t('No vinculada todavía', 'Not linked yet')}
+                <div className="min-w-0">
+                  <div className="font-black text-white flex items-center gap-1.5">
+                    Apple Account
+                    {user.appleId && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-black">
+                        ✓ {t('Vinculada', 'Linked')}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {user.appleEmail || t('No vinculada todavía', 'Not linked yet')}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {user.appleId ? (
-              <button
-                type="button"
-                onClick={() => handleUnlink('APPLE')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 font-bold text-[11px] flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                <Unlink className="w-3 h-3" /> {t('Desvincular', 'Unlink')}
-              </button>
-            ) : (
-              <a
-                href={buildOAuthStartUrl('apple', '/account', true)}
-                className="fm-solid-brand px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-black text-white font-bold text-[11px] shrink-0"
-              >
-                {t('Vincular Apple', 'Link Apple')}
-              </a>
-            )}
-          </div>
+              {user.appleId ? (
+                <button
+                  type="button"
+                  onClick={() => handleUnlink('APPLE')}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 font-bold text-[11px] flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <Unlink className="w-3 h-3" /> {t('Desvincular', 'Unlink')}
+                </button>
+              ) : (
+                <a
+                  href={buildOAuthStartUrl('apple', '/account', true)}
+                  className="fm-solid-brand px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-black text-white font-bold text-[11px] shrink-0"
+                >
+                  {t('Vincular Apple', 'Link Apple')}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

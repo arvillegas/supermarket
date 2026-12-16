@@ -12,6 +12,7 @@ import {
   Sparkles,
   BookOpen,
   ChevronDown,
+  Languages,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
@@ -31,7 +32,7 @@ const DEMO_ROLES = [
 ];
 
 export function LoginPage() {
-  const { t } = useI18n();
+  const { lang, setLang, t } = useI18n();
   const { loginWithPassword, loginWithPin, registerCustomer } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -144,7 +145,7 @@ export function LoginPage() {
           </div>
 
           {showSteps && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-1">
                 <div className="flex items-center gap-1.5 font-black text-white">
                   <span className="club-navy-bg w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
@@ -154,8 +155,8 @@ export function LoginPage() {
                 </div>
                 <p className="text-slate-400 leading-relaxed">
                   {t(
-                    'Haz clic en cualquier perfil de la derecha (ADMIN PIN 9999, MANAGER PIN 1234, CAJERO PIN 1111 o CLIENTE PIN 7777), o usa contraseña demo123 / Google.',
-                    'Click any demo profile on the right (ADMIN PIN 9999, MANAGER PIN 1234, CASHIER PIN 1111 or CUSTOMER PIN 7777), or use password demo123 / Google.',
+                    'Usa cualquier perfil de la derecha (ADMIN 9999, MANAGER 1234, CAJERO 1111, CLIENTE 7777). Para clientes nuevos esta demo solo usa Email o Google.',
+                    'Click any profile on the right (ADMIN 9999, MANAGER 1234, CASHIER 1111, CUSTOMER 7777). New customers sign up via Email or Google only.',
                   )}
                 </p>
               </div>
@@ -165,7 +166,7 @@ export function LoginPage() {
                   <span className="club-navy-bg w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
                     2
                   </span>
-                  <span>{t('Menús dinámicos por permiso', 'Role-based menus (RBAC)')}</span>
+                  <span>{t('Menús dinámicos (RBAC)', 'Role-based menus (RBAC)')}</span>
                 </div>
                 <p className="text-slate-400 leading-relaxed">
                   {t(
@@ -188,6 +189,31 @@ export function LoginPage() {
                     'Ring up sales with scales & receipts in POS, approve voids in Manager, place online orders, or explore all 7 smart BI reports freely.',
                   )}
                 </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex flex-col justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 font-black text-white">
+                    <span className="club-gold-badge w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
+                      4
+                    </span>
+                    <span>{t('Cambiar idioma a Inglés', 'Switch Language (ES / EN)')}</span>
+                  </div>
+                  <p className="text-slate-400 leading-relaxed">
+                    {t(
+                      'Pulsa el botón "ES" en la esquina superior derecha de la barra (o el botón de abajo) para cambiar todo el sistema a Inglés al instante.',
+                      'Click the "EN" button in the top-right header bar (or the button below) to switch the entire system between English and Spanish instantly.',
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+                  className="club-navy-bg px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Languages className="w-3.5 h-3.5" />
+                  {lang === 'es' ? 'Cambiar a Inglés (EN)' : 'Cambiar a Español (ES)'}
+                </button>
               </div>
             </div>
           )}
@@ -222,7 +248,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Fast Customer Social Sign-In (Google / Apple) */}
+        {/* Fast Customer Social Sign-In (Google — Apple auto-enables only when Apple Services ID is configured) */}
         <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-white">
@@ -232,6 +258,12 @@ export function LoginPage() {
               +100 pts 🎁
             </span>
           </div>
+          <p className="text-[11px] text-slate-400 leading-snug">
+            {t(
+              'En esta demo el acceso para clientes funciona únicamente con registro por correo electrónico o cuenta de Google.',
+              'In this demo, customer login works only via Email registration or Google Account.',
+            )}
+          </p>
           <SocialCustomerAuth
             onSuccess={() => {
               navigate(nextPath || '/account');
@@ -370,7 +402,7 @@ export function LoginPage() {
         <div className="pt-2 border-t border-slate-800 text-center text-xs text-slate-400">
           {t('¿Cliente nuevo?', 'New customer?')}{' '}
           <Link to="/register" className="text-emerald-400 font-extrabold hover:underline">
-            {t('Ir al Registro Completo (Google, Apple o Email)', 'Open Full Registration (Google, Apple or Email)')} →
+            {t('Ir al Registro Completo (Google o Email)', 'Open Full Registration (Google or Email)')} →
           </Link>
         </div>
       </div>

@@ -271,19 +271,21 @@ export function SocialCustomerAuth({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={handleAppleClick}
-          className="fm-solid-brand h-[40px] px-3.5 rounded-lg border border-neutral-900 bg-neutral-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer max-w-full"
-          style={{ width: `${btnWidth}px` }}
-        >
-          <AppleLogo className="w-4 h-4 shrink-0" />
-          <span>
-            {linkToCurrent
-              ? t('Vincular con Apple', 'Link Apple Account')
-              : t('Continuar con Apple', 'Continue with Apple')}
-          </span>
-        </button>
+        {oauthConfig?.appleClientId && (
+          <button
+            type="button"
+            onClick={handleAppleClick}
+            className="fm-solid-brand h-[40px] px-3.5 rounded-lg border border-neutral-900 bg-neutral-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer max-w-full"
+            style={{ width: `${btnWidth}px` }}
+          >
+            <AppleLogo className="w-4 h-4 shrink-0" />
+            <span>
+              {linkToCurrent
+                ? t('Vincular con Apple', 'Link Apple Account')
+                : t('Continuar con Apple', 'Continue with Apple')}
+            </span>
+          </button>
+        )}
       </div>
 
       {error && (
