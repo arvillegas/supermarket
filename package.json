@@ -1,0 +1,28 @@
+{
+  "name": "supermercado-us",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev -w @supermercado/api\" \"npm run dev -w @supermercado/web\"",
+    "dev:api": "npm run dev -w @supermercado/api",
+    "dev:web": "npm run dev -w @supermercado/web",
+    "db:push": "npm run db:push -w @supermercado/api",
+    "db:seed": "npm run db:seed -w @supermercado/api",
+    "build": "npm run build -w @supermercado/shared && npm run build -w @supermercado/api && npm run build -w @supermercado/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true
+  }
+}

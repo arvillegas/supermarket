@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+apps/api/.env
+apps/web/.env
+apps/web/.env.production
+apps/api/oauth-public.json
+*apolonia*
+*Apolonia*
+*.log
+.DS_Store
+Thumbs.db

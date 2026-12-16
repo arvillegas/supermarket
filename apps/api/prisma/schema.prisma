@@ -1,0 +1,761 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  name                String
+  role                String               // ADMIN, MANAGER, CASHIER, PICKER, DRIVER, WAREHOUSE, RECEIVER, AUDITOR, CUSTOMER, CLERK
+  passwordHash        String               @default("")
+  pinCode             String
+  nfcBadgeId          String?              @unique
+  phone               String?
+  hourlyRate          Float                @default(16.5)
+  loyaltyPoints       Int                  @default(0)
+  loyaltyTier         String               @default("BRONZE") // BRONZE, SILVER, GOLD
+  googleId            String?              @unique
+  googleEmail         String?
+  appleId             String?              @unique
+  appleEmail          String?
+  avatarUrl           String?
+  active              Boolean              @default(true)
+  createdAt           DateTime             @default(now())
+
+  shifts              CashierShift[]
+  sales               Sale[]
+  requestedApprovals  ManagerApproval[]    @relation("RequestedApprovals")
+  resolvedApprovals   ManagerApproval[]    @relation("ResolvedApprovals")
+  shrinkageReports    ShrinkageRecord[]
+  stockMovements      StockMovement[]
+  pickedOrders        OnlineOrder[]        @relation("PickerOrders")
+  deliveredOrders     OnlineOrder[]        @relation("DriverOrders")
+  customerOrders      OnlineOrder[]        @relation("CustomerOrders")
+  loyaltyTransactions LoyaltyTransaction[]
+  clippedCoupons      ClippedCoupon[]
+  timeEntries         TimeEntry[]
+  payrollLines        PayrollLine[]
+}
+
+model LoyaltyTransaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String   // EARN, REDEEM, BONUS
+  points      Int      // positive for earn/bonus, negative for redeem
+  usdValue    Float    @default(0)
+  description String
+  referenceId String?
+  createdAt   DateTime @default(now())
+}
+
+model Terminal {
+  id                String            @id @default(cuid())
+  code              String            @unique // REG-01..03, SCO-01..02, KIOSK-01..03
+  name              String
+  type              String            // TRADITIONAL_POS, SELF_CHECKOUT, PRICE_CHECKER
+  status            String            @default("ONLINE") // ONLINE, NEEDS_ASSISTANCE, OFFLINE, MAINTENANCE
+  aisleLocation     String?
+  printerModel      String?
+  paymentTerminalId String?
+  scaleConnected    Boolean           @default(false)
+  currentAlert      String?
+  updatedAt         DateTime          @updatedAt
+
+  shifts            CashierShift[]
+  sales             Sale[]
+  approvals         ManagerApproval[]
+}
+
+model Department {
+  id                   String    @id @default(cuid())
+  code                 String    @unique // DELI, DAIRY, PRODUCE, BAKERY, GROCERY, BEVERAGES, APPAREL, TOYS, HOUSEHOLD
+  nameEn               String
+  nameEs               String
+  taxRate              Float     @default(0) // 0 for US groceries, 0.0825 for general/apparel/toys/hot deli
+  snapEligibleDefault  Boolean   @default(false)
+  isWeightedDefault    Boolean   @default(false)
+  ageRestrictedDefault Boolean   @default(false)
+  aisleRange           String
+  color                String    @default("#10b981")
+
+  products             Product[]
+  stands               Stand[]
+  offerCampaigns       OfferCampaign[]
+}
+
+model Product {
+  id                 String              @id @default(cuid())
+  sku                String              @unique
+  upc                String              @unique // 12-digit UPC-A
+  scalePlu           String?             @unique // 5-digit PLU for US scale prefix 2 barcodes
+  nameEn             String
+  nameEs             String
+  descriptionEn      String?
+  descriptionEs      String?
+  departmentId       String
+  department         Department          @relation(fields: [departmentId], references: [id])
+
+  price              Float               // USD per EACH or per LB
+  cost               Float               // USD unit cost
+  unitType           String              @default("EACH") // EACH, LB
+  taxable            Boolean             @default(false)
+  taxRateOverride    Float?
+  snapEligible       Boolean             @default(true)
+  ageRestricted      Int                 @default(0) // 0 or 21
+  expectedWeightLb   Float               @default(1.0) // For SCO bagging scale check
+
+  variantGroup       String?
+  size               String?
+  color              String?
+
+  aisle              String              // e.g. "Aisle 1", "Deli Counter", "Produce"
+  standCode          String?
+
+  stockFloor         Float               @default(0)
+  stockBackroom      Float               @default(0)
+  reorderPoint       Float               @default(10)
+  onlineSafetyStock  Float               @default(2)
+  imageEmoji         String              @default("🛒")
+
+  promoType          String              @default("NONE") // NONE, PERCENT_OFF, BOGO, BUNDLE_2_FOR, CLEARANCE
+  promoValue         Float?
+  promoLabelEn       String?
+  promoLabelEs       String?
+  active             Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  lots               InventoryLot[]
+  movements          StockMovement[]
+  shrinkage          ShrinkageRecord[]
+  saleItems          SaleItem[]
+  poItems            PurchaseOrderItem[]
+  onlineOrderItems   OnlineOrderItem[]
+  offerCampaigns     OfferCampaign[]
+  shelfTagJobs       ShelfTagJob[]
+  supplierReturns    SupplierReturn[]
+  productionRecipes  ProductionRecipe[]
+  cycleCountLines    CycleCountLine[]
+}
+
+model InventoryLot {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  lotNumber   String
+  expiresAt   DateTime
+  qtyFloor    Float    @default(0)
+  qtyBackroom Float    @default(0)
+  status      String   @default("ACTIVE") // ACTIVE, EXPIRING_SOON, CLEARANCE, EXPIRED
+  createdAt   DateTime @default(now())
+}
+
+model StockMovement {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  type        String   // SALE, RETURN, PURCHASE_RECEIPT, SHRINKAGE, TRANSFER_TO_FLOOR, ADJUSTMENT, ONLINE_FULFILLMENT
+  quantity    Float
+  location    String   @default("FLOOR") // FLOOR, BACKROOM
+  unitCost    Float    @default(0)
+  referenceId String?
+  notes       String?
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model ShrinkageRecord {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  lotNumber    String?
+  reason       String   // EXPIRED, DAMAGED_FLOOR, DELI_TRIM, THEFT_SUSPECTED, TEMP_EXCURSION
+  quantity     Float
+  costImpact   Float
+  notes        String?
+  reportedById String
+  reportedBy   User     @relation(fields: [reportedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model CashierShift {
+  id           String    @id @default(cuid())
+  terminalId   String
+  terminal     Terminal  @relation(fields: [terminalId], references: [id])
+  cashierId    String
+  cashier      User      @relation(fields: [cashierId], references: [id])
+  openedAt     DateTime  @default(now())
+  closedAt     DateTime?
+  openingFloat Float     @default(200)
+  cashDrops    Float     @default(0)
+  expectedCash Float     @default(200)
+  countedCash  Float?
+  variance     Float?
+  status       String    @default("OPEN") // OPEN, CLOSED
+
+  sales        Sale[]
+}
+
+model Sale {
+  id                String         @id @default(cuid())
+  receiptNumber     String         @unique
+  terminalId        String
+  terminal          Terminal       @relation(fields: [terminalId], references: [id])
+  shiftId           String?
+  shift             CashierShift?  @relation(fields: [shiftId], references: [id])
+  cashierId         String
+  cashier           User           @relation(fields: [cashierId], references: [id])
+  channel           String         @default("POS") // POS, SELF_CHECKOUT, ONLINE
+  subtotal          Float
+  discountTotal     Float          @default(0)
+  taxTotal          Float          @default(0)
+  snapEligibleTotal Float          @default(0)
+  total             Float
+  status            String         @default("COMPLETED") // COMPLETED, VOIDED, PARTIAL_RETURN, RETURNED
+  taxExemptId       String?
+  customerName      String?
+  customerEmail     String?
+  createdAt         DateTime       @default(now())
+
+  items             SaleItem[]
+  payments          Payment[]
+  returns           ReturnRecord[]
+  invoices          Invoice[]
+}
+
+model SaleItem {
+  id           String  @id @default(cuid())
+  saleId       String
+  sale         Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product @relation(fields: [productId], references: [id])
+  productName  String
+  upc          String
+  quantity     Float
+  unitType     String  @default("EACH")
+  unitPrice    Float
+  discount     Float   @default(0)
+  taxAmount    Float   @default(0)
+  lineTotal    Float
+  taxable      Boolean @default(false)
+  snapEligible Boolean @default(true)
+  isScaleItem  Boolean @default(false)
+  voided       Boolean @default(false)
+  returnedQty  Float   @default(0)
+}
+
+model Payment {
+  id                 String   @id @default(cuid())
+  saleId             String
+  sale               Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  method             String   // CASH, CARD_EMV, CARD_CONTACTLESS, APPLE_PAY, GOOGLE_PAY, PAYPAL, EBT_SNAP, GIFT_CARD
+  amount             Float
+  tendered           Float?
+  changeGiven        Float    @default(0)
+  cardLast4          String?
+  cardBrand          String?
+  authCode           String?
+  terminalTxId       String?
+  installmentMonths  Int      @default(1) // 1 = contado, 3 / 6 / 12 = MSI (0% APR)
+  monthlyInstallment Float?
+  createdAt          DateTime @default(now())
+}
+
+model ManagerApproval {
+  id            String    @id @default(cuid())
+  terminalId    String
+  terminal      Terminal  @relation(fields: [terminalId], references: [id])
+  requestedById String
+  requestedBy   User      @relation("RequestedApprovals", fields: [requestedById], references: [id])
+  approvedById  String?
+  approvedBy    User?     @relation("ResolvedApprovals", fields: [approvedById], references: [id])
+  actionType    String    // VOID_ITEM, VOID_SALE, RETURN_ITEM, MANUAL_DISCOUNT, OPEN_DRAWER, AGE_VERIFY, SCO_WEIGHT_OVERRIDE, CASH_DROP, KIOSK_ASSIST
+  status        String    @default("PENDING") // PENDING, APPROVED, DENIED, EXPIRED
+  method        String?   // PUSH_APP, NFC_BADGE, MANAGER_PIN
+  reason        String
+  amountImpact  Float     @default(0)
+  payloadJson   String?
+  createdAt     DateTime  @default(now())
+  resolvedAt    DateTime?
+}
+
+model ReturnRecord {
+  id             String   @id @default(cuid())
+  saleId         String
+  sale           Sale     @relation(fields: [saleId], references: [id])
+  approvalId     String?
+  processedBy    String
+  authorizedDept String   @default("CUSTOMER_SERVICE")
+  resolutionType String   @default("REFUND") // REFUND, REPLACEMENT, STORE_CREDIT
+  defectCategory String   @default("CUSTOMER_CHANGE_MIND") // DEFECTIVE, EXPIRED, DAMAGED, CUSTOMER_CHANGE_MIND
+  refundMethod   String   // ORIGINAL_CARD, CASH, STORE_CREDIT, REPLACEMENT_UNIT
+  refundTotal    Float
+  reason         String
+  restockable    Boolean  @default(true)
+  storeCreditRef String?
+  itemsJson      String
+  createdAt      DateTime @default(now())
+}
+
+model Supplier {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  name           String
+  category       String
+  contactName    String
+  phone          String
+  email          String
+  paymentTerms   String          @default("Net 30")
+  leadTimeDays   Int             @default(3)
+  rating         Float           @default(4.8)
+  active         Boolean         @default(true)
+
+  purchaseOrders  PurchaseOrder[]
+  bills           SupplierBill[]
+  supplierReturns SupplierReturn[]
+}
+
+model SupplierReturn {
+  id             String    @id @default(cuid())
+  rmaNumber      String    @unique // RMA-2026-0001
+  supplierId     String
+  supplier       Supplier  @relation(fields: [supplierId], references: [id])
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id])
+  lotNumber      String?
+  quantity       Float
+  unitCost       Float
+  totalValue     Float
+  reason         String    // DEFECTIVE, EXPIRED, DAMAGED_IN_TRANSIT, SHORT_SHELF_LIFE
+  resolutionType String    @default("CREDIT_MEMO") // CREDIT_MEMO, PRODUCT_REPLACEMENT
+  status         String    @default("PENDING_CS_AUTH") // PENDING_CS_AUTH, APPROVED, REPLACED, CREDITED, REJECTED
+  authorizedBy   String?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+}
+
+model PurchaseOrder {
+  id              String              @id @default(cuid())
+  poNumber        String              @unique
+  supplierId      String
+  supplier        Supplier            @relation(fields: [supplierId], references: [id])
+  status          String              @default("SENT") // DRAFT, SENT, PARTIAL_RECEIVED, RECEIVED
+  totalCost       Float
+  expectedAt      DateTime
+  receivedAt      DateTime?
+  blindCountNotes String?
+  createdAt       DateTime            @default(now())
+
+  items           PurchaseOrderItem[]
+  bills           SupplierBill[]
+}
+
+model PurchaseOrderItem {
+  id          String        @id @default(cuid())
+  poId        String
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product       @relation(fields: [productId], references: [id])
+  orderedQty  Float
+  receivedQty Float         @default(0)
+  unitCost    Float
+  discrepancy Float         @default(0)
+}
+
+model Stand {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  nameEn         String
+  nameEs         String
+  zone           String     // PERIMETER, CENTER_STORE, FRONT_END, REFRIGERATED
+  aisle          String
+  type           String     // ENDCAP, GONDOLA, REFRIGERATED_CASE, ISLAND, CHECKOUT_RACK
+  departmentId   String
+  department     Department @relation(fields: [departmentId], references: [id])
+  rentedByBrand  String?
+  monthlyRentUsd Float      @default(0)
+  leaseEndsAt    DateTime?
+  fillLevelPct   Int        @default(85)
+  mapX           Int        @default(0)
+  mapY           Int        @default(0)
+  mapW           Int        @default(2)
+  mapH           Int        @default(2)
+}
+
+model FixedAsset {
+  id             String             @id @default(cuid())
+  assetTag       String             @unique
+  nameEn         String
+  nameEs         String
+  category       String             // REFRIGERATION, SCALE, POS_HARDWARE, SHELVING, CART_FLEET, MATERIAL_HANDLING, KIOSK
+  brand          String
+  model          String
+  serialNumber   String
+  location       String
+  status         String             @default("OPERATIONAL") // OPERATIONAL, MAINTENANCE_DUE, ALERT, OUT_OF_SERVICE
+  purchaseDate   DateTime
+  warrantyUntil  DateTime
+  purchaseCost   Float
+  hasTempSensor  Boolean            @default(false)
+  currentTempF   Float?
+  minTempF       Float?
+  maxTempF       Float?
+
+  maintenances   AssetMaintenance[]
+}
+
+model AssetMaintenance {
+  id          String     @id @default(cuid())
+  assetId     String
+  asset       FixedAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  type        String     // PREVENTIVE, REPAIR, CALIBRATION
+  description String
+  cost        Float      @default(0)
+  technician  String
+  performedAt DateTime   @default(now())
+  nextDueAt   DateTime?
+}
+
+model OnlineOrder {
+  id                String            @id @default(cuid())
+  orderNumber       String            @unique
+  customerId        String?
+  customer          User?             @relation("CustomerOrders", fields: [customerId], references: [id])
+  customerName      String
+  customerPhone     String
+  customerEmail     String
+  fulfillmentType   String            // CURBSIDE_PICKUP, DELIVERY
+  status            String            @default("NEW") // NEW, PICKING, READY_FOR_PICKUP, CUSTOMER_ARRIVED, OUT_FOR_DELIVERY, DELIVERED, CANCELLED
+  pickupSlot        String?
+  parkingSpot       String?
+  deliveryAddress   String?
+  deliveryLat       Float?
+  deliveryLng       Float?
+  deliveryPin       String            @default("4821")
+  substitutionPref  String            @default("ALLOW_SIMILAR") // ALLOW_SIMILAR, CALL_ME, NO_SUBS
+  subtotal          Float
+  taxTotal          Float
+  deliveryFee       Float             @default(0)
+  loyaltyDiscount   Float             @default(0)
+  pointsRedeemed    Int               @default(0)
+  pointsEarned      Int               @default(0)
+  total              Float
+  paymentMethod      String            @default("APPLE_PAY") // APPLE_PAY, GOOGLE_PAY, PAYPAL, CARD_ONLINE
+  paymentRef         String?
+  installmentMonths  Int               @default(1)
+  monthlyInstallment Float?
+  paymentStatus      String            @default("PAID")
+  pickerId          String?
+  picker            User?             @relation("PickerOrders", fields: [pickerId], references: [id])
+  driverId          String?
+  driver            User?             @relation("DriverOrders", fields: [driverId], references: [id])
+  driverLat         Float?
+  driverLng         Float?
+  deliveryPhotoNote String?
+  createdAt         DateTime          @default(now())
+  deliveredAt       DateTime?
+
+  items             OnlineOrderItem[]
+}
+
+model OnlineOrderItem {
+  id              String      @id @default(cuid())
+  orderId         String
+  order           OnlineOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product     @relation(fields: [productId], references: [id])
+  productName     String
+  aisle           String
+  requestedQty    Float
+  pickedQty       Float       @default(0)
+  unitPrice       Float
+  status          String      @default("PENDING") // PENDING, PICKED, SUBSTITUTED, OUT_OF_STOCK
+  substitutedWith String?
+}
+
+model Invoice {
+  id             String   @id @default(cuid())
+  invoiceNumber  String   @unique
+  saleId         String
+  sale           Sale     @relation(fields: [saleId], references: [id])
+  customerName   String
+  companyName    String?
+  taxExemptId    String?
+  billingAddress String
+  email          String
+  subtotal       Float
+  taxAmount      Float
+  total          Float
+  issuedAt       DateTime @default(now())
+}
+
+// --- OFFERS, WEEKLY AD & DIGITAL COUPONS ---
+model OfferCampaign {
+  id               String      @id @default(cuid())
+  titleEn          String
+  titleEs          String
+  badgeText        String      @default("WEEKLY AD")
+  scope            String      // PRODUCT, DEPARTMENT, STOREWIDE
+  productId        String?
+  product          Product?    @relation(fields: [productId], references: [id])
+  departmentId     String?
+  department       Department? @relation(fields: [departmentId], references: [id])
+  promoType        String      // PERCENT_OFF, BOGO, BUNDLE_2_FOR
+  promoValue       Float?
+  membersOnly      Boolean     @default(false)
+  featuredWeeklyAd Boolean     @default(true)
+  startsAt         DateTime    @default(now())
+  endsAt           DateTime
+  active           Boolean     @default(true)
+  createdAt        DateTime    @default(now())
+}
+
+model DigitalCoupon {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  titleEn        String
+  titleEs        String
+  discountType   String          // FIXED_USD, PERCENT_OFF
+  discountValue  Float
+  minPurchaseUsd Float           @default(0)
+  membersOnly    Boolean         @default(true)
+  expiresAt      DateTime
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+
+  clippedBy      ClippedCoupon[]
+}
+
+model ClippedCoupon {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  couponId  String
+  coupon    DigitalCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  used      Boolean       @default(false)
+  clippedAt DateTime      @default(now())
+
+  @@unique([userId, couponId])
+}
+
+// --- SHELF TAGS PRINT QUEUE (US WEIGHTS & MEASURES COMPLIANCE) ---
+model ShelfTagJob {
+  id         String    @id @default(cuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tagType    String    @default("REGULAR_WHITE") // REGULAR_WHITE, PROMO_YELLOW, CLEARANCE_RED
+  oldPrice   Float?
+  newPrice   Float
+  promoText  String?
+  status     String    @default("PENDING") // PENDING, PRINTED
+  createdAt  DateTime  @default(now())
+  printedAt  DateTime?
+}
+
+// --- GIFT CARDS & STORE CREDIT ---
+model GiftCard {
+  id             String                @id @default(cuid())
+  cardNumber     String                @unique // e.g. GC-FM-1001
+  type           String                @default("GIFT_CARD") // GIFT_CARD, STORE_CREDIT
+  initialBalance Float
+  balance        Float
+  issuedToName   String?
+  status         String                @default("ACTIVE") // ACTIVE, DEPLETED, FROZEN
+  createdAt      DateTime              @default(now())
+
+  transactions   GiftCardTransaction[]
+}
+
+model GiftCardTransaction {
+  id          String   @id @default(cuid())
+  giftCardId  String
+  giftCard    GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  type        String   // ISSUE, RELOAD, REDEEM
+  amount      Float
+  referenceId String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+// --- TIME CLOCK & US PAYROLL ---
+model TimeEntry {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clockIn       DateTime  @default(now())
+  breakStart    DateTime?
+  breakEnd      DateTime?
+  clockOut      DateTime?
+  regularHours  Float     @default(0)
+  overtimeHours Float     @default(0)
+  status        String    @default("CLOCKED_IN") // CLOCKED_IN, ON_BREAK, CLOCKED_OUT
+  notes         String?
+}
+
+model PayrollRun {
+  id          String        @id @default(cuid())
+  periodLabel String
+  startDate   DateTime
+  endDate     DateTime
+  status      String        @default("DRAFT") // DRAFT, APPROVED, PAID
+  totalGross  Float         @default(0)
+  totalTaxes  Float         @default(0)
+  totalNet    Float         @default(0)
+  createdAt   DateTime      @default(now())
+  paidAt      DateTime?
+
+  lines       PayrollLine[]
+}
+
+model PayrollLine {
+  id                 String     @id @default(cuid())
+  payrollRunId       String
+  payrollRun         PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User       @relation(fields: [userId], references: [id])
+  hourlyRate         Float
+  regularHours       Float
+  overtimeHours      Float
+  regularPay         Float
+  overtimePay        Float
+  grossPay           Float
+  federalTax         Float
+  ficaSocialSecurity Float
+  ficaMedicare       Float
+  netPay             Float
+}
+
+// --- SUPPLIER ACCOUNTS PAYABLE (PAGOS A PROVEEDORES) ---
+model SupplierBill {
+  id          String            @id @default(cuid())
+  billNumber  String            @unique
+  supplierId  String
+  supplier    Supplier          @relation(fields: [supplierId], references: [id])
+  poId        String?
+  po          PurchaseOrder?    @relation(fields: [poId], references: [id])
+  amountTotal Float
+  amountPaid  Float             @default(0)
+  balanceDue  Float
+  dueDate     DateTime
+  status      String            @default("PENDING") // PENDING, PARTIAL, PAID, OVERDUE
+  notes       String?
+  createdAt   DateTime          @default(now())
+
+  payments    SupplierPayment[]
+}
+
+model SupplierPayment {
+  id              String       @id @default(cuid())
+  billId          String
+  bill            SupplierBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  amount          Float
+  method          String       @default("ACH_TRANSFER") // ACH_TRANSFER, CHECK, WIRE, CARD
+  referenceNumber String
+  notes           String?
+  paidAt          DateTime     @default(now())
+}
+
+// --- STORE OPERATING EXPENSES (GASTOS DEL SUPERMERCADO) ---
+model StoreExpense {
+  id            String   @id @default(cuid())
+  expenseNumber String   @unique
+  category      String   // RENT, UTILITIES, REFRIGERATION_MAINT, MARKETING, CLEANING, INSURANCE, SECURITY, SOFTWARE_POS, DELIVERY_FUEL, OTHER
+  vendorName    String
+  description   String
+  amount        Float
+  paymentMethod String   @default("ACH") // ACH, CARD, CHECK, CASH
+  status        String   @default("PAID") // PAID, PENDING
+  recurring     Boolean  @default(false)
+  recordedBy    String   @default("Robert Hayes")
+  incurredAt    DateTime @default(now())
+}
+
+// --- EMAIL DISPATCH LOG (RESUMENES DE PEDIDOS Y COMPRAS) ---
+model EmailLog {
+  id            String   @id @default(cuid())
+  toEmail       String
+  recipientName String
+  subject       String
+  type          String   // ORDER_CONFIRMATION, ORDER_DELIVERED, POS_RECEIPT
+  referenceId   String
+  htmlBody      String
+  status        String   @default("SENT") // SENT, QUEUED
+  sentAt        DateTime @default(now())
+}
+
+// --- INTERNAL PRODUCTION & RECIPES (BAKERY / DELI / HOT FOOD) ---
+model ProductionRecipe {
+  id                     String            @id @default(cuid())
+  code                   String            @unique
+  nameEn                 String
+  nameEs                 String
+  departmentCode         String            // BAKERY, DELI
+  outputProductId        String
+  outputProduct          Product           @relation(fields: [outputProductId], references: [id])
+  yieldQty               Float             // finished units per batch
+  ingredientCostPerBatch Float
+  laborCostPerBatch      Float
+  shelfLifeDays          Int               @default(3)
+  ingredientsJson        String            // [{ name, qty, unit, cost }]
+  active                 Boolean           @default(true)
+
+  batches                ProductionBatch[]
+}
+
+model ProductionBatch {
+  id                String           @id @default(cuid())
+  batchNumber       String           @unique // PRD-2026-0001
+  recipeId          String
+  recipe            ProductionRecipe @relation(fields: [recipeId], references: [id])
+  batchesMultiplier Float            @default(1)
+  plannedQty        Float
+  actualGoodQty     Float
+  wasteQty          Float            @default(0)
+  totalBatchCost    Float
+  unitCostActual    Float
+  lotNumber         String
+  expiresAt         DateTime
+  producedBy        String
+  status            String           @default("COMPLETED")
+  createdAt         DateTime         @default(now())
+}
+
+// --- CYCLE COUNT (TOMA DE INVENTARIO FISICO CICLICO) ---
+model CycleCountSession {
+  id               String           @id @default(cuid())
+  countNumber      String           @unique // CC-2026-0001
+  departmentCode   String           @default("ALL")
+  aisleScope       String
+  status           String           @default("IN_PROGRESS") // IN_PROGRESS, RECONCILED
+  countedBy        String
+  totalItems       Int              @default(0)
+  varianceUnits    Float            @default(0)
+  varianceValueUsd Float            @default(0)
+  createdAt        DateTime         @default(now())
+  reconciledAt     DateTime?
+
+  lines            CycleCountLine[]
+}
+
+model CycleCountLine {
+  id              String            @id @default(cuid())
+  sessionId       String
+  session         CycleCountSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product           @relation(fields: [productId], references: [id])
+  expectedFloor   Float
+  expectedBack    Float
+  countedFloor    Float
+  countedBack     Float
+  varianceQty     Float             @default(0)
+  varianceCostUsd Float             @default(0)
+  notes           String?
+}

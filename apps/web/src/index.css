@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+:root {
+  --club-red: #c81010;
+  --club-red-dark: #9e0b0b;
+  --club-navy: #005daa;
+  --club-navy-dark: #003e7e;
+  --club-gold: #ffd100;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+.receipt-paper {
+  font-family: 'Courier New', Courier, monospace;
+  background: #fffdf7;
+  color: #111827;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  border: 1px solid #e5e7eb;
+}
+
+/* Intentional Costco-style solid brand surfaces (work cleanly in Light & Dark modes) */
+.club-navy-bg {
+  background-color: #005daa !important;
+  color: #ffffff !important;
+}
+.club-navy-bg:hover {
+  background-color: #004987 !important;
+}
+.club-navy-deep {
+  background-color: #003e7e !important;
+  color: #ffffff !important;
+}
+.club-red-bg {
+  background-color: #c81010 !important;
+  color: #ffffff !important;
+}
+.club-red-bg:hover {
+  background-color: #9e0b0b !important;
+}
+.club-gold-badge {
+  background-color: #ffd100 !important;
+  color: #003e7e !important;
+}
+.club-overlay-text {
+  color: #ffffff !important;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 93, 170, 0.08);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 93, 170, 0.32);
+  border-radius: 9999px;
+}
+
+/* ============================================================================
+   COSTCO-INSPIRED WHOLESALE SUPERMARKET LIGHT THEME (DEFAULT)
+   Iconic Wholesale Red (#E31837) + Club Navy Blue (#005DAA) + Crisp White
+   ============================================================================ */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background-color: #f3f5f8;
+  color: #111827;
+}
+
+/* --- Primary Canvas & Card Surfaces --- */
+html[data-theme="light"] .bg-slate-950 {
+  background-color: #f3f5f8 !important;
+}
+html[data-theme="light"] .bg-slate-950\/70,
+html[data-theme="light"] .bg-slate-950\/75,
+html[data-theme="light"] .bg-slate-950\/80,
+html[data-theme="light"] .bg-slate-950\/85,
+html[data-theme="light"] .bg-slate-950\/90,
+html[data-theme="light"] .bg-slate-950\/60,
+html[data-theme="light"] .bg-slate-950\/50 {
+  background-color: #f8fafc !important;
+}
+
+html[data-theme="light"] .bg-slate-900,
+html[data-theme="light"] .bg-slate-900\/95,
+html[data-theme="light"] .bg-slate-900\/90,
+html[data-theme="light"] .bg-slate-900\/80,
+html[data-theme="light"] .bg-slate-900\/70 {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(0, 62, 126, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="light"] .bg-slate-800,
+html[data-theme="light"] .bg-slate-800\/80,
+html[data-theme="light"] .bg-slate-800\/70,
+html[data-theme="light"] .bg-slate-800\/60 {
+  background-color: #eef3f8 !important;
+}
+html[data-theme="light"] .hover\:bg-slate-800:hover,
+html[data-theme="light"] .hover\:bg-slate-800\/70:hover,
+html[data-theme="light"] .hover\:bg-slate-700:hover {
+  background-color: #e1ebf5 !important;
+}
+
+/* Modal backdrops stay translucent dark */
+html[data-theme="light"] .bg-black\/70,
+html[data-theme="light"] .bg-black\/75,
+html[data-theme="light"] .bg-black\/80,
+html[data-theme="light"] .bg-slate-950\/80.fixed,
+html[data-theme="light"] .fixed.inset-0.bg-slate-950\/80 {
+  background-color: rgba(0, 30, 62, 0.55) !important;
+}
+
+/* --- Costco-Styled Primary Brand Actions in Light Mode --- */
+html[data-theme="light"] .bg-emerald-600 {
+  background-color: #005daa !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .hover\:bg-emerald-500:hover {
+  background-color: #004987 !important;
+}
+html[data-theme="light"] .bg-emerald-500 {
+  background-color: #c81010 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .hover\:bg-emerald-400:hover {
+  background-color: #9e0b0b !important;
+}
+html[data-theme="light"] .bg-emerald-500\/15,
+html[data-theme="light"] .bg-emerald-500\/20 {
+  background-color: rgba(0, 93, 170, 0.1) !important;
+}
+html[data-theme="light"] .border-emerald-500\/30,
+html[data-theme="light"] .border-emerald-500\/35,
+html[data-theme="light"] .border-emerald-500\/40 {
+  border-color: rgba(0, 93, 170, 0.28) !important;
+}
+
+/* --- Soft Clean Light Gradients for Banners (Club Blue & Warm Red Accents) --- */
+html[data-theme="light"] [class*="from-slate-900"],
+html[data-theme="light"] [class*="via-slate-900"],
+html[data-theme="light"] [class*="to-slate-900"] {
+  --tw-gradient-from: #ffffff !important;
+  --tw-gradient-via: #f8fafd !important;
+  --tw-gradient-to: #eef4fa !important;
+}
+html[data-theme="light"] [class*="from-emerald-950"],
+html[data-theme="light"] [class*="via-emerald-950"] {
+  --tw-gradient-from: #eef5fc !important;
+  --tw-gradient-via: #f7fafd !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-indigo-950"] {
+  --tw-gradient-from: #edf4fc !important;
+  --tw-gradient-via: #f8fafd !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-amber-950"] {
+  --tw-gradient-from: #fff8e1 !important;
+  --tw-gradient-via: #fffdf5 !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-pink-950"] {
+  --tw-gradient-from: #eef5fc !important;
+  --tw-gradient-via: #f8fafd !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-violet-950"] {
+  --tw-gradient-from: #eef4fb !important;
+  --tw-gradient-via: #f8fafd !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-sky-950"] {
+  --tw-gradient-from: #eef6fc !important;
+  --tw-gradient-via: #f8fafd !important;
+  --tw-gradient-to: #ffffff !important;
+}
+html[data-theme="light"] [class*="from-rose-950"],
+html[data-theme="light"] .bg-rose-950\/20,
+html[data-theme="light"] .bg-rose-950\/25,
+html[data-theme="light"] .bg-rose-950\/40 {
+  background-color: #f5f8fc !important;
+  --tw-gradient-from: #f5f8fc !important;
+}
+html[data-theme="light"] .bg-emerald-950\/20,
+html[data-theme="light"] .bg-emerald-950\/40,
+html[data-theme="light"] .bg-emerald-950\/50,
+html[data-theme="light"] .bg-emerald-950\/70 {
+  background-color: #eef5fc !important;
+}
+html[data-theme="light"] .bg-amber-950\/20,
+html[data-theme="light"] .bg-amber-950\/40 {
+  background-color: #fff9e6 !important;
+}
+
+/* --- Borders --- */
+html[data-theme="light"] .border-slate-800,
+html[data-theme="light"] .border-slate-800\/80,
+html[data-theme="light"] .border-slate-800\/70,
+html[data-theme="light"] .border-white\/10 {
+  border-color: #dce3ec !important;
+}
+html[data-theme="light"] .border-slate-700,
+html[data-theme="light"] .border-slate-700\/80 {
+  border-color: #c7d3e0 !important;
+}
+
+/* --- High-Contrast Typography --- */
+html[data-theme="light"] .text-slate-100,
+html[data-theme="light"] .text-slate-200 {
+  color: #111827 !important;
+}
+html[data-theme="light"] .text-slate-300 {
+  color: #334155 !important;
+}
+html[data-theme="light"] .text-slate-400,
+html[data-theme="light"] .text-slate-500 {
+  color: #5b6b7f !important;
+}
+html[data-theme="light"] .text-white {
+  color: #0b1f3a !important;
+}
+html[data-theme="light"] .hover\:text-white:hover {
+  color: #005daa !important;
+}
+
+/* Keep crisp white ink on solid saturated buttons, badges, and hero photo overlays */
+html[data-theme="light"] .bg-emerald-500,
+html[data-theme="light"] .bg-emerald-600,
+html[data-theme="light"] .bg-teal-600,
+html[data-theme="light"] .bg-indigo-500,
+html[data-theme="light"] .bg-indigo-600,
+html[data-theme="light"] .bg-blue-600,
+html[data-theme="light"] .bg-sky-600,
+html[data-theme="light"] .bg-violet-500,
+html[data-theme="light"] .bg-violet-600,
+html[data-theme="light"] .bg-pink-500,
+html[data-theme="light"] .bg-pink-600,
+html[data-theme="light"] .bg-rose-500,
+html[data-theme="light"] .bg-rose-600,
+html[data-theme="light"] .bg-orange-500,
+html[data-theme="light"] .bg-orange-600,
+html[data-theme="light"] .bg-red-600,
+html[data-theme="light"] .bg-cyan-600,
+html[data-theme="light"] .bg-emerald-700\/60,
+html[data-theme="light"] .bg-amber-600\/75,
+html[data-theme="light"] .bg-rose-600\/85,
+html[data-theme="light"] .fm-solid-brand,
+html[data-theme="light"] .fm-solid-brand *,
+html[data-theme="light"] .club-navy-bg,
+html[data-theme="light"] .club-navy-deep,
+html[data-theme="light"] .club-red-bg {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .bg-emerald-500 .text-white,
+html[data-theme="light"] .bg-emerald-600 .text-white,
+html[data-theme="light"] .bg-indigo-500 .text-white,
+html[data-theme="light"] .bg-indigo-600 .text-white,
+html[data-theme="light"] .bg-blue-600 .text-white,
+html[data-theme="light"] .bg-violet-500 .text-white,
+html[data-theme="light"] .bg-violet-600 .text-white,
+html[data-theme="light"] .bg-pink-500 .text-white,
+html[data-theme="light"] .bg-rose-500 .text-white,
+html[data-theme="light"] .bg-rose-600 .text-white,
+html[data-theme="light"] .fm-solid-brand .text-white,
+html[data-theme="light"] .club-navy-bg .text-white,
+html[data-theme="light"] .club-navy-deep .text-white,
+html[data-theme="light"] .club-red-bg .text-white,
+html[data-theme="light"] .club-overlay-zone .text-white,
+html[data-theme="light"] .club-overlay-zone .text-slate-200,
+html[data-theme="light"] .club-overlay-zone .text-slate-300 {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .bg-emerald-500.text-slate-950 {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .text-slate-950 {
+  color: #0b1f3a !important;
+}
+html[data-theme="light"] .bg-white.text-slate-950 {
+  background-color: #005daa !important;
+  color: #ffffff !important;
+}
+
+/* --- Costco-Inspired Accent Text Contrast on White --- */
+html[data-theme="light"] .text-emerald-200,
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] .text-emerald-400 {
+  color: #005daa !important;
+}
+html[data-theme="light"] .text-amber-100,
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-400 {
+  color: #b45309 !important;
+}
+html[data-theme="light"] .text-sky-200,
+html[data-theme="light"] .text-sky-300,
+html[data-theme="light"] .text-sky-400 {
+  color: #005daa !important;
+}
+html[data-theme="light"] .text-cyan-200,
+html[data-theme="light"] .text-cyan-300,
+html[data-theme="light"] .text-cyan-400 {
+  color: #005daa !important;
+}
+html[data-theme="light"] .text-indigo-200,
+html[data-theme="light"] .text-indigo-300,
+html[data-theme="light"] .text-indigo-400 {
+  color: #003e7e !important;
+}
+html[data-theme="light"] .text-violet-200,
+html[data-theme="light"] .text-violet-300,
+html[data-theme="light"] .text-violet-400 {
+  color: #005daa !important;
+}
+html[data-theme="light"] .text-rose-200,
+html[data-theme="light"] .text-rose-300,
+html[data-theme="light"] .text-rose-400 {
+  color: #c81010 !important;
+}
+html[data-theme="light"] .text-pink-200,
+html[data-theme="light"] .text-pink-300,
+html[data-theme="light"] .text-pink-400 {
+  color: #c81010 !important;
+}
+
+/* --- Form Controls in Light Mode --- */
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background-color: #ffffff !important;
+  color: #0b1f3a !important;
+  border-color: #c7d3e0 !important;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #8294aa !important;
+}
+html[data-theme="light"] input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus {
+  outline: none;
+  border-color: #005daa !important;
+  box-shadow: 0 0 0 3px rgba(0, 93, 170, 0.14);
+}
+
+/* --- Tables in Light Mode --- */
+html[data-theme="light"] thead {
+  background-color: #f3f6fa !important;
+}
+html[data-theme="light"] tr {
+  border-color: #dce3ec !important;
+}

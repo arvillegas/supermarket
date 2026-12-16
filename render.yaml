@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: freshmarket-supermercado-api
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm install && npm run build -w @supermercado/shared && npm run db:generate -w @supermercado/api
+    startCommand: npm run start -w @supermercado/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: STORE_NAME
+        value: FreshMarket USA
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGIN
+        value: "*"
