@@ -612,7 +612,7 @@ export function DemoHub() {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 min-w-[260px]">
+              <div className="flex flex-col gap-2.5 shrink-0 w-full max-w-[340px] lg:w-[300px]">
                 <SocialCustomerAuth compact={false} />
                 <div className="grid grid-cols-2 gap-2">
                   <Link

@@ -9,6 +9,7 @@ apps/web/.env.production
 apps/api/oauth-public.json
 *apolonia*
 *Apolonia*
+*.zip
 *.log
 .DS_Store
 Thumbs.db

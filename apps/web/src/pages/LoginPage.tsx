@@ -15,7 +15,7 @@ const DEMO_ROLES = [
   { role: 'AUDITOR', name: 'Daniel Sterling (CPA)', email: 'auditor@freshmarketusa.com', pin: '8000', next: '/admin', descEs: 'Auditor Solo Lectura: reportes, proyecciones, mermas e invoices', descEn: 'Read-Only Auditor: reports, forecasts, shrinkage & invoices', color: 'border-violet-500/40 bg-violet-500/10 text-violet-300' },
   { role: 'PICKER', name: 'Diego Morales', email: 'diego@freshmarketusa.com', pin: '4444', next: '/ops', descEs: 'Surtido de pedidos online por pasillo', descEn: 'Aisle-sorted online order picking', color: 'border-sky-500/40 bg-sky-500/10 text-sky-300' },
   { role: 'DRIVER', name: 'Liam Brooks', email: 'liam@freshmarketusa.com', pin: '5555', next: '/ops', descEs: 'Repartidor: rutas GPS en vivo y entrega con PIN', descEn: 'Driver: live GPS routes & PIN delivery', color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300' },
-  { role: 'CUSTOMER', name: 'Rachel Green (480 pts)', email: 'rachel@example.com', pin: '7777', next: '/account', descEs: 'Cliente Registrado: monedero $4.80 (SILVER) e historial de pedidos', descEn: 'Registered Customer: $4.80 wallet (SILVER) & order history', color: 'border-pink-500/40 bg-pink-500/10 text-pink-300' },
+  { role: 'CUSTOMER', name: 'Rachel Green (480 pts)', email: 'rachel@example.com', pin: '7777', next: '/account', descEs: 'Cliente Registrado: monedero $4.80 (SILVER) e historial de pedidos', descEn: 'Registered Customer: $4.80 wallet (SILVER) & order history', color: 'border-sky-500/40 bg-sky-500/10 text-sky-300' },
 ];
 
 export function LoginPage() {
@@ -131,7 +131,7 @@ export function LoginPage() {
             type="button"
             onClick={() => setMode('register')}
             className={`py-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
-              mode === 'register' ? 'bg-pink-500 text-white' : 'text-slate-300'
+              mode === 'register' ? 'club-red-bg' : 'text-slate-300'
             }`}
           >
             <UserPlus className="w-3.5 h-3.5" /> {t('Cliente', 'Join')}

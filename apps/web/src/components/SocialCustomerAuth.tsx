@@ -102,6 +102,8 @@ export function SocialCustomerAuth({
   const [oauthConfig, setOauthConfig] = useState<OAuthPublicConfig | null>(null);
   const [gisReady, setGisReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [btnWidth, setBtnWidth] = useState<number>(compact ? 220 : 280);
+  const containerRef = useRef<HTMLDivElement>(null);
   const googleBtnRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -109,6 +111,25 @@ export function SocialCustomerAuth({
       .then(setOauthConfig)
       .catch(() => {});
   }, []);
+
+  // Measure available container width dynamically so Google GIS iframe NEVER overflows or overlaps
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const avail = Math.floor(el.getBoundingClientRect().width);
+      if (avail <= 0) return;
+      if (compact) {
+        setBtnWidth(Math.max(200, Math.min(230, avail)));
+      } else {
+        setBtnWidth(Math.max(200, Math.min(360, avail)));
+      }
+    };
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [compact]);
 
   // Load official Google Identity Services SDK (Chrome One Tap + Personalized Google Account Button)
   useEffect(() => {
@@ -145,7 +166,7 @@ export function SocialCustomerAuth({
             text: linkToCurrent ? 'continue_with' : 'continue_with',
             shape: 'rectangular',
             locale: lang === 'es' ? 'es' : 'en',
-            width: compact ? 220 : 260,
+            width: btnWidth,
           });
           setGisReady(true);
         }
@@ -164,7 +185,7 @@ export function SocialCustomerAuth({
     return () => {
       cancelled = true;
     };
-  }, [oauthConfig?.googleClientId, lang, linkToCurrent, compact]);
+  }, [oauthConfig?.googleClientId, lang, linkToCurrent, compact, btnWidth]);
 
   // Real Sign in with Apple JS SDK Popup
   const handleAppleClick = async () => {
@@ -207,18 +228,27 @@ export function SocialCustomerAuth({
   };
 
   return (
-    <div className="space-y-2">
-      <div className={compact ? 'flex flex-wrap items-center gap-2' : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center'}>
+    <div ref={containerRef} className="w-full space-y-2">
+      <div
+        className={
+          compact
+            ? 'flex flex-wrap items-center gap-2.5'
+            : 'flex flex-col items-center gap-2.5 w-full'
+        }
+      >
         {/* Official Personalized Chrome Google Button when GOOGLE_CLIENT_ID is active */}
         {oauthConfig?.googleClientId ? (
-          <div className="flex items-center justify-center min-h-[40px]">
-            <div ref={googleBtnRef} />
+          <div
+            className="flex items-center justify-center min-h-[40px] max-w-full overflow-hidden"
+            style={{ width: compact ? undefined : `${btnWidth}px` }}
+          >
+            <div ref={googleBtnRef} className="max-w-full" />
             {!gisReady && (
               <button
                 type="button"
                 onClick={handleGoogleFallbackClick}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-bold flex items-center justify-center gap-2"
-                style={{ backgroundColor: '#ffffff', color: '#0f172a' }}
+                className="w-full h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold flex items-center justify-center gap-2"
+                style={{ backgroundColor: '#ffffff', color: '#0f172a', width: `${btnWidth}px` }}
               >
                 <GoogleLogo className="w-4 h-4 shrink-0" />
                 <span>{t('Cargando Google...', 'Loading Google...')}</span>
@@ -229,10 +259,8 @@ export function SocialCustomerAuth({
           <button
             type="button"
             onClick={handleGoogleFallbackClick}
-            className={`flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-bold shadow-xs transition-all cursor-pointer ${
-              compact ? 'px-3.5 py-2 text-xs' : 'w-full py-2.5 px-3 text-xs'
-            }`}
-            style={{ backgroundColor: '#ffffff', color: '#0f172a' }}
+            className="h-[40px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer max-w-full"
+            style={{ backgroundColor: '#ffffff', color: '#0f172a', width: `${btnWidth}px` }}
           >
             <GoogleLogo className="w-4 h-4 shrink-0" />
             <span>
@@ -246,9 +274,8 @@ export function SocialCustomerAuth({
         <button
           type="button"
           onClick={handleAppleClick}
-          className={`fm-solid-brand flex items-center justify-center gap-2 rounded-xl border border-neutral-900 bg-neutral-900 hover:bg-black text-white font-bold shadow-xs transition-all cursor-pointer ${
-            compact ? 'px-3.5 py-2 text-xs' : 'w-full py-2.5 px-3 text-xs'
-          }`}
+          className="fm-solid-brand h-[40px] px-3.5 rounded-lg border border-neutral-900 bg-neutral-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer max-w-full"
+          style={{ width: `${btnWidth}px` }}
         >
           <AppleLogo className="w-4 h-4 shrink-0" />
           <span>
