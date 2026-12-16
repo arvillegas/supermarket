@@ -1,6 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Lock, KeyRound, Mail, ShieldCheck, UserCheck, UserPlus } from 'lucide-react';
+import {
+  Lock,
+  KeyRound,
+  Mail,
+  ShieldCheck,
+  UserCheck,
+  UserPlus,
+  Clock,
+  Info,
+  Sparkles,
+  BookOpen,
+  ChevronDown,
+} from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
 import { SocialCustomerAuth } from '../components/SocialCustomerAuth';
@@ -35,6 +47,7 @@ export function LoginPage() {
   const [regPhone, setRegPhone] = useState('(512) 555-0199');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showSteps, setShowSteps] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +85,131 @@ export function LoginPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="max-w-5xl mx-auto py-4 space-y-5">
+      {/* Interactive Demo Guide & First-Time Startup Alert */}
+      <section className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xs">
+        {/* Top Costco Navy Demo Header */}
+        <div className="club-navy-deep px-5 py-4 flex flex-wrap items-center justify-between gap-3 club-overlay-zone">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="club-gold-badge w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="club-red-bg px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+                  {t('ENTORNO DEMO DE PRUEBA', 'TEST DEMO ENVIRONMENT')}
+                </span>
+                <span className="text-[11px] font-bold text-slate-200">
+                  FreshMarket Wholesale Retail OS • Muluc Tech
+                </span>
+              </div>
+              <h2 className="text-sm sm:text-base font-black text-white mt-0.5">
+                {t(
+                  'Guía Rápida: Cómo Probar este Sistema de Supermercado',
+                  'Quick Guide: How to Explore This Supermarket Demo',
+                )}
+              </h2>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowSteps((v) => !v)}
+            className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+            style={{ color: '#ffffff' }}
+          >
+            <span>{showSteps ? t('Ocultar guía', 'Hide guide') : t('Ver guía', 'Show guide')}</span>
+            <ChevronDown className={`w-4 h-4 transition-transform ${showSteps ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-3.5">
+          {/* Mandatory First-Time 15s Cold Start Alert */}
+          <div className="rounded-xl bg-amber-950/40 border border-amber-500/45 px-4 py-3 flex items-start gap-3">
+            <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs leading-relaxed">
+              <div className="font-black text-amber-300">
+                {t(
+                  '⏱️ Aviso importante: la primera vez tardará ~15 segundos en entrar',
+                  '⏱️ Important Notice: First sign-in takes ~15 seconds',
+                )}
+              </div>
+              <p className="text-slate-300 mt-0.5">
+                {t(
+                  'Este sitio es una demo interactiva de prueba en la nube con datos simulados. Al hacer tu primer inicio de sesión el servidor puede tardar alrededor de 15 segundos en despertar y responder; una vez activo, todas las pantallas y operaciones funcionan al instante.',
+                  'This is a live cloud test demo with simulated store data. On your very first login, the server may take about 15 seconds to wake up and respond; once active, every screen and action runs in real time.',
+                )}
+              </p>
+            </div>
+          </div>
+
+          {showSteps && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-1">
+                <div className="flex items-center gap-1.5 font-black text-white">
+                  <span className="club-navy-bg w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span>{t('Entra en 1 clic por rol', 'Sign in with 1 click')}</span>
+                </div>
+                <p className="text-slate-400 leading-relaxed">
+                  {t(
+                    'Haz clic en cualquier perfil de la derecha (ADMIN PIN 9999, MANAGER PIN 1234, CAJERO PIN 1111 o CLIENTE PIN 7777), o usa contraseña demo123 / Google.',
+                    'Click any demo profile on the right (ADMIN PIN 9999, MANAGER PIN 1234, CASHIER PIN 1111 or CUSTOMER PIN 7777), or use password demo123 / Google.',
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-1">
+                <div className="flex items-center gap-1.5 font-black text-white">
+                  <span className="club-navy-bg w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <span>{t('Menús dinámicos por permiso', 'Role-based menus (RBAC)')}</span>
+                </div>
+                <p className="text-slate-400 leading-relaxed">
+                  {t(
+                    'Cada perfil muestra solo sus módulos autorizados: Cajas POS, Consola Manager, ERP/BI, Almacén, Atención a Clientes, Reparto o Monedero.',
+                    'Each profile unlocks only its permitted screens: POS Lanes, Manager Console, ERP/BI, Warehouse, Guest Services, Delivery, or Customer Wallet.',
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 space-y-1">
+                <div className="flex items-center gap-1.5 font-black text-white">
+                  <span className="club-red-bg w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <span>{t('Prueba libre sin riesgos', 'Safe sandbox testing')}</span>
+                </div>
+                <p className="text-slate-400 leading-relaxed">
+                  {t(
+                    'Cobra ventas con báscula y ticket térmico en POS, aprueba cancelaciones en Manager, haz pedidos online o explora los 7 reportes inteligentes BI.',
+                    'Ring up sales with scales & receipts in POS, approve voids in Manager, place online orders, or explore all 7 smart BI reports freely.',
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              {t(
+                'Contraseña universal para todos los correos demo:',
+                'Universal password for all demo emails:',
+              )}{' '}
+              <code className="px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono font-bold">demo123</code>
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+              <Sparkles className="w-3.5 h-3.5" />
+              {t('Todos los datos son ficticios para evaluación', 'All store data is simulated for evaluation')}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left: Login / Register Form */}
       <div className="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-5">
         <div className="flex items-center gap-3">
@@ -205,7 +342,7 @@ export function LoginPage() {
 
           {mode === 'register' && (
             <div className="space-y-2.5 text-xs">
-              <div className="rounded-xl bg-pink-500/10 border border-pink-500/30 p-3 text-pink-200 font-semibold">
+              <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 p-3 text-emerald-300 font-semibold">
                 🎁 {t('¡Regístrate gratis y recibe 100 Puntos de Bienvenida ($1.00 en tu Monedero)!', 'Join free and get 100 Welcome Bonus Points ($1.00 Wallet Credit)!')}
               </div>
               <input required value={regName} onChange={(e) => setRegName(e.target.value)} placeholder={t('Nombre completo', 'Full Name')} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
@@ -217,14 +354,16 @@ export function LoginPage() {
 
           <button
             disabled={busy}
-            className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-black text-sm flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Lock className="w-4 h-4" />
-            {busy
-              ? t('Procesando...', 'Processing...')
-              : mode === 'register'
-                ? t('Crear Cuenta y Activar Monedero (+100 pts)', 'Create Account & Get +100 pts')
-                : t('Iniciar Sesión', 'Sign In')}
+            <Lock className="w-4 h-4 shrink-0" />
+            <span>
+              {busy
+                ? t('Conectando... (~15 seg la 1ª vez)', 'Connecting... (~15s first time)')
+                : mode === 'register'
+                  ? t('Crear Cuenta y Activar Monedero (+100 pts)', 'Create Account & Get +100 pts')
+                  : t('Iniciar Sesión', 'Sign In')}
+            </span>
           </button>
         </form>
 
@@ -271,6 +410,7 @@ export function LoginPage() {
             </button>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
